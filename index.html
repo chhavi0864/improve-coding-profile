@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pathfinder — an AI-powered, adaptive study roadmap assistant that helps you master topics with structured, day-by-day plans.">
+  <title>Pathfinder — AI Study Assistant</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ─── Header ───────────────────────────────────────────────────────────── -->
+  <header>
+    <div class="logo-container">
+      <div class="logo-icon">P</div>
+      <div>
+        <div class="logo-text">Pathfinder</div>
+        <div class="logo-subtitle">AI Study Assistant</div>
+      </div>
+    </div>
+
+    <div class="header-spacer"></div>
+
+    <div class="header-controls">
+      <div class="model-selector-container">
+        <i data-lucide="cpu" style="width:13px;height:13px;color:var(--text-tertiary)"></i>
+        <select id="modelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-3.5-flash">gemini-3.5-flash</option>
+          <option value="custom">Custom…</option>
+        </select>
+        <input type="text" id="customModelInput" placeholder="Model name…"
+          style="display:none;background:var(--bg-base);border:1px solid var(--border-default);border-radius:var(--r-sm);padding:0.2rem 0.5rem;color:var(--text-primary);font-size:0.8125rem;width:120px;outline:none;" />
+      </div>
+
+      <button id="checkOllamaBtn" class="btn btn-secondary btn-sm header-btn" title="Check Gemini connection">
+        <i data-lucide="refresh-cw" style="width:13px;height:13px"></i>
+        Check Gemini
+      </button>
+
+      <span id="connectionState" class="badge badge-warning connection-badge">Checking…</span>
+    </div>
+  </header>
+
+  <!-- ─── Dashboard ────────────────────────────────────────────────────────── -->
+  <main class="dashboard-grid">
+
+    <!-- Left: Goal config & active goals -->
+    <section class="sidebar">
+
+      <!-- New goal form -->
+      <div class="glass-panel">
+        <h3>
+          <i data-lucide="target" style="width:14px;height:14px"></i>
+          Set Goal
+        </h3>
+
+        <div class="form-group">
+          <label for="goalInput">Learning goal</label>
+          <input type="text" id="goalInput" class="text-input" placeholder="e.g. Learn DSA in 20 days" required />
+        </div>
+
+        <div class="form-group">
+          <label for="durationInput">Duration (days)</label>
+          <input type="number" id="durationInput" class="text-input" value="20" min="1" max="100" />
+        </div>
+
+        <button id="generateBtn" class="btn btn-primary" style="width:100%">
+          <i data-lucide="sparkles" style="width:14px;height:14px"></i>
+          Generate Roadmap
+        </button>
+      </div>
+
+      <!-- Active roadmaps -->
+      <div class="glass-panel" style="flex:1">
+        <h3>
+          <i data-lucide="compass" style="width:14px;height:14px"></i>
+          Active Roadmaps
+        </h3>
+        <div id="activeGoalsList" class="active-goals-list">
+          <div class="empty-state" style="min-height:80px;padding:1rem">
+            <p style="font-size:0.75rem">No roadmaps yet. Set a goal above.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="glass-panel" style="padding:0.75rem">
+        <button id="clearStateBtn" class="btn btn-danger btn-sm" style="width:100%">
+          <i data-lucide="trash-2" style="width:13px;height:13px"></i>
+          Clear All Local Data
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Center: Roadmap timeline -->
+    <section class="center-panel glass-panel">
+
+      <div class="panel-header-row">
+        <div class="panel-title-desc">
+          <h2 id="activeGoalTitle">No Goal Selected</h2>
+          <span id="activeGoalProgressLabel" class="panel-subtitle">Progress: 0%</span>
+        </div>
+        <div id="activeGoalStatusBadge">
+          <span class="badge badge-muted">Inactive</span>
+        </div>
+      </div>
+
+      <div class="roadmap-progress-bar">
+        <div id="roadmapProgressFill" class="roadmap-progress-fill"></div>
+      </div>
+
+      <div id="roadmapTimeline" class="timeline-container">
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <i data-lucide="map" style="width:36px;height:36px"></i>
+          </div>
+          <h3>Your Study Roadmap</h3>
+          <p>Define a learning goal and Pathfinder will build a day-by-day roadmap for you here.</p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Right: Problems & Chat -->
+    <section class="right-panel">
+
+      <!-- Tab nav -->
+      <div class="tab-nav">
+        <button id="tabProblemsBtn" class="tab-btn active" onclick="switchTab('problems')">
+          <i data-lucide="code-2" style="width:13px;height:13px"></i>
+          Topic Problems
+        </button>
+        <button id="tabChatBtn" class="tab-btn" onclick="switchTab('chat')">
+          <i data-lucide="message-square" style="width:13px;height:13px"></i>
+          AI Tutor
+        </button>
+      </div>
+
+      <!-- Problem bank pane -->
+      <div id="problemsPane" class="tab-pane active glass-panel" style="flex:1">
+        <div class="panel-header-row">
+          <div>
+            <h3>Curated Problems</h3>
+            <span id="problemTopicLabel" class="panel-subtitle">Current topic: none selected</span>
+          </div>
+        </div>
+
+        <div id="problemsList" class="problems-container">
+          <div class="empty-state" style="padding:1.5rem">
+            <p>Select a day in your roadmap to see practice problems.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chat pane -->
+      <div id="chatPane" class="tab-pane glass-panel" style="flex:1">
+
+        <div class="mini-memory-bar">
+          <div style="display:flex;align-items:center;gap:0.3rem">
+            <i data-lucide="brain" style="width:11px;height:11px;color:var(--accent)"></i>
+            Active memory (last 10 events):
+          </div>
+          <div id="memoryPillList" class="memory-pill-list">
+            <span style="color:var(--text-tertiary)">Empty</span>
+          </div>
+        </div>
+
+        <div class="chat-wrapper">
+          <div id="chatHistory" class="chat-history">
+            <div class="chat-bubble assistant">
+              Hello! I'm Pathfinder's AI tutor. Once you load a roadmap I'll help you
+              debug or explain concepts — and I'll adapt based on what you find difficult.
+            </div>
+          </div>
+
+          <div class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Ask about today's topic or paste code…" />
+            <button id="chatSendBtn" class="btn btn-primary btn-sm" style="padding:0.5rem 0.75rem">
+              <i data-lucide="send" style="width:13px;height:13px"></i>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ─── Replanning Modal ──────────────────────────────────────────────────── -->
+  <div id="replanModal" class="modal-overlay">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <h3 class="modal-title">Adaptive Replanning</h3>
+        <button onclick="closeReplanModal()"
+          style="background:transparent;border:none;color:var(--text-tertiary);cursor:pointer;display:flex;align-items:center">
+          <i data-lucide="x" style="width:18px;height:18px"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p id="replanTriggerText">You indicated a struggle with <strong>Topic</strong>.</p>
+
+        <p style="margin-top:1rem;font-weight:600;color:var(--text-primary);font-size:0.875rem">
+          Identified prerequisites:
+        </p>
+        <div id="prereqIdentifiedList" style="display:flex;gap:0.375rem;flex-wrap:wrap;margin-top:0.375rem">
+          <!-- prereqs injected here -->
+        </div>
+
+        <p style="margin-top:1rem;font-weight:600;color:var(--text-primary);font-size:0.875rem">
+          AI explanation:
+        </p>
+        <div id="replanExplanation" class="replan-explanation-box">
+          Analyzing prerequisites and generating explanation…
+        </div>
+
+        <p style="margin-top:1rem;font-weight:600;color:var(--text-primary);font-size:0.875rem">
+          Updated roadmap preview:
+        </p>
+        <div id="replanPreview" class="replan-preview-list">
+          <!-- preview injected here -->
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="cancelReplanBtn" class="btn btn-secondary btn-sm" onclick="closeReplanModal()">
+          Keep current roadmap
+        </button>
+        <button id="applyReplanBtn" class="btn btn-primary btn-sm">
+          <i data-lucide="git-pull-request" style="width:13px;height:13px"></i>
+          Apply adapted roadmap
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- App -->
+  <script src="app.js"></script>
+
+</body>
+</html>
