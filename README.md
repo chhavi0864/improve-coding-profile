@@ -1,4 +1,4 @@
-# Pathfinder — Local Ollama Integration
+# Pathfinder - Local Ollama Integration
 
 This project implements a fully local AI Tutor chatbot powered by Ollama. It manages day-by-day learning roadmaps, tracking student progress, and answering questions using local LLMs.
 
